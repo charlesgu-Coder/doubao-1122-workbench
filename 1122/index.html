@@ -315,6 +315,12 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;b
 <style>
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .table-scroll table{min-width:560px}
+/* 模块17 归档卡片锚点长文字换行：长 token/wxid 在卡片宽度内折行，不被外层 overflow:hidden 裁切；卡片高度自适应 */
+.ledger-card{height:auto}
+.ledger-card .lc-body{white-space:normal;overflow-wrap:anywhere;word-break:break-word;overflow:visible}
+.ledger-card .lc-body .row-line{flex-wrap:wrap;min-width:0}
+.ledger-card .lc-body .row-line>span{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.7}
+.ledger-card .anchors{overflow-wrap:anywhere;word-break:break-word}
 .trace-box{margin:10px 0 2px;border:1px dashed #dfe5e2;border-radius:10px;background:#fbfdfc}
 .trace-box summary{cursor:pointer;list-style:none;padding:9px 14px;font-size:12px;color:#5b6b63;font-weight:700}
 .trace-box summary::-webkit-details-marker{display:none}
@@ -371,7 +377,7 @@ a.navbtn{display:inline-flex;align-items:center;gap:4px;text-decoration:none;col
  <div class="logo">超爷账本 <span style="font-size:12px;background:#07c160;color:#fff;padding:2px 8px;border-radius:10px;margin-left:8px">独立重跑 · 17模块</span></div>
  <div class="nav">
    <span class="day" id="dayChip">账目至 11.22号</span>
-   <span class="ver" id="verBadge">🟢 独立重跑生成 2026-11-30 22:43 · 数据源自模块 JSON · 不依赖本机服务</span>
+   <span class="ver" id="verBadge">🟢 独立重跑生成 2026-11-30 22:56 · 数据源自模块 JSON · 不依赖本机服务</span>
    <button type="button" class="navbtn" id="mirrorFanBtn" data-url="方方_镜像.html" title="鑫浦商行（方方）聊天镜像 · 页内打开">鑫浦商行镜像</button>
    <button type="button" class="navbtn" id="mirrorWuBtn" data-url="吴丹_镜像.html" title="mr韩（吴丹）聊天镜像 · 页内打开">mr韩镜像</button>
  </div>
