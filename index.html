@@ -15,13 +15,18 @@ body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-ser
 .latest b{color:#06914c}
 .cta{margin-left:auto;background:#07c160;color:#fff;text-decoration:none;border-radius:10px;padding:8px 13px;font-weight:700;font-size:13px}
 .cal-card{background:#fff;border:1px solid #e3ece6;border-radius:12px;padding:14px}
-.cal-title{font-weight:700;margin-bottom:10px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-title{font-weight:700;font-size:15px}
+.navbtn{border:1px solid #d6e0da;background:#f7faf8;color:#3a5a48;border-radius:8px;width:34px;height:32px;font-size:15px;font-weight:700;cursor:pointer}
+.navbtn:active{background:#e8f8ee}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wkrow{grid-column:1/-1;display:flex;justify-content:space-between}
 .wk{font-size:10px;color:#9aa5a0;text-align:center;padding-bottom:4px}
 .cell{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-size:13px;color:#8a948f;text-decoration:none;overflow:hidden}
 .cell i{font-size:9px;font-style:normal;color:#b9c2bd}
 .cell.empty{visibility:hidden}
 .cell.pub{background:#e8f8ee;color:#06914c;font-weight:700;border:1px solid #b6ecc9}
+.cell.pub i{color:#3aa06b}
 .legend{margin-top:10px;font-size:11px;color:#8a948f}
 @media(max-width:390px){.wrap{padding:10px}.cal-grid{gap:4px}.cell{font-size:12px}}
 </style>
@@ -31,32 +36,68 @@ body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-ser
   <div class="logo">超爷账本 <span>独立重跑 · 17模块</span></div>
   <div class="latest">最新账期 <b id="latestLabel">—</b><a class="cta" id="latestBtn" href="#">进入最新账期</a></div>
   <div class="cal-card">
-    <div class="cal-title">2026 年 11 月</div>
-    <div class="cal-grid" id="calGrid"><div class="wk" style="grid-column:1/-1;display:flex;justify-content:space-between"><span class="wk">日</span><span class="wk">一</span><span class="wk">二</span><span class="wk">三</span><span class="wk">四</span><span class="wk">五</span><span class="wk">六</span></div></div>
-    <div class="legend">绿色为已发布账期，点击进入；新增账期只需在 periods.json 加一条。</div>
+    <div class="cal-head">
+      <button class="navbtn" id="prevM" type="button">‹</button>
+      <div class="cal-title" id="calTitle">—</div>
+      <button class="navbtn" id="nextM" type="button">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="legend">绿色为已发布账期，点击进入；可点 ‹ › 切换月份。新增账期只需在 periods.json 加一条。</div>
   </div>
 </div>
 <script>
-var FALLBACK={"periods": [{"period": "1122", "date": "2026-11-22", "label": "11月22日", "day": 22}, {"period": "1123", "date": "2026-11-23", "label": "11月23日", "day": 23}]};
-function init(doc){
-  var periods=(doc&&doc.periods)||FALLBACK.periods||[];
+var FALLBACK={"periods":[{"period":"1122","date":"2026-11-22","label":"11月22日","day":22},{"period":"1123","date":"2026-11-23","label":"11月23日","day":23}]};
+var allPeriods=[];
+var viewYear, viewMonth;
+
+function ymOf(dateStr){ var d=new Date(dateStr+"T00:00:00"); return [d.getFullYear(), d.getMonth()]; }
+function daysInMonth(y,m){ return new Date(y,m+1,0).getDate(); }
+
+function renderMonth(y,m){
   var dayMap={};
-  periods.forEach(function(p){ dayMap[p.day]=p; });
-  var sorted=periods.slice().sort(function(a,b){ return a.period<b.period?-1:1; });
-  var latest=sorted.pop();
-  var lb=document.getElementById('latestLabel'), lbtn=document.getElementById('latestBtn');
-  if(latest){ lb.textContent=latest.label; lbtn.href=latest.period+'/'; }
-  var grid=document.getElementById('calGrid');
-  var first=new Date(2026,10,1).getDay();
-  var html='';
+  allPeriods.forEach(function(p){
+    var py=ymOf(p.date);
+    if(py[0]===y && py[1]===m) dayMap[p.day]=p;
+  });
+  document.getElementById('calTitle').textContent=y+' 年 '+(m+1)+' 月';
+  var first=new Date(y,m,1).getDay();
+  var dim=daysInMonth(y,m);
+  var html='<div class="wkrow">';
+  ['日','一','二','三','四','五','六'].forEach(function(w){ html+='<span class="wk">'+w+'</span>'; });
+  html+='</div>';
   for(var i=0;i<first;i++) html+='<span class="cell empty"></span>';
-  for(var d=1;d<=30;d++){
+  for(var d=1;d<=dim;d++){
     var p=dayMap[d];
     if(p) html+='<a class="cell pub" href="'+p.period+'/"><span>'+d+'</span><i>'+p.label+'</i></a>';
-    else html+='<span class="cell">'+d+'</span>';
+    else html+='<span class="cell"><span>'+d+'</span></span>';
   }
-  grid.insertAdjacentHTML('beforeend',html);
+  document.getElementById('calGrid').innerHTML=html;
 }
+
+function shiftMonth(delta){
+  viewMonth+=delta;
+  if(viewMonth<0){viewMonth=11;viewYear--;}
+  if(viewMonth>11){viewMonth=0;viewYear++;}
+  renderMonth(viewYear,viewMonth);
+}
+
+function init(doc){
+  allPeriods=(doc&&doc.periods)||FALLBACK.periods||[];
+  var sorted=allPeriods.slice().sort(function(a,b){ return a.period<b.period?-1:1; });
+  var latest=sorted[sorted.length-1];
+  if(latest){
+    document.getElementById('latestLabel').textContent=latest.label;
+    document.getElementById('latestBtn').href=latest.period+'/';
+    var ly=ymOf(latest.date);
+    viewYear=ly[0]; viewMonth=ly[1];
+  } else {
+    var now=new Date(); viewYear=now.getFullYear(); viewMonth=now.getMonth();
+  }
+  renderMonth(viewYear,viewMonth);
+  document.getElementById('prevM').onclick=function(){ shiftMonth(-1); };
+  document.getElementById('nextM').onclick=function(){ shiftMonth(1); };
+}
+
 if(window.fetch){
   fetch('data/periods.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():FALLBACK; }).catch(function(){ return FALLBACK; }).then(init);
 } else { init(FALLBACK); }
