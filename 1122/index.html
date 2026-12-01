@@ -339,6 +339,30 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;b
 .notepad p{margin:0 0 10px;font-size:13px;line-height:1.75;color:#33403a}
 .notepad p:last-child{margin-bottom:0}
 .notepad b{color:#1f6b43}
+/* 内嵌账期日历（顶部徽章点击弹出）*/
+.period-cal-btn{cursor:pointer;border:none;font-family:inherit;display:inline-flex;align-items:center;gap:4px}
+.period-cal-btn .caret{font-size:11px;opacity:.85}
+.period-cal-pop{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(320px,92vw);background:#fff;border-radius:14px;padding:14px 16px 16px;
+ box-shadow:0 12px 40px rgba(0,0,0,.22);z-index:9999}
+.period-cal-pop.open{display:block}
+.pcal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pcal-title{font-weight:700;font-size:15px;color:#1f3a2c}
+.pcal-nav{width:34px;height:34px;border:1px solid #e3e8e5;background:#f7f9f8;border-radius:8px;
+ font-size:18px;color:#2f7d57;cursor:pointer}
+.pcal-nav:active{background:#eef3f0}
+.pcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.pcal-dow{text-align:center;font-size:11px;color:#9aa6a0;padding:4px 0}
+.pcal-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+ font-size:14px;border-radius:9px;color:#aeb8b3;background:transparent;border:none;cursor:default}
+.pcal-cell.blank{visibility:hidden}
+.pcal-cell.pub{background:#e6f7ee;color:#12a150;font-weight:700;cursor:pointer}
+.pcal-cell.pub:active{background:#c9efdb}
+.pcal-cell.today{outline:2px solid #ffd24d;outline-offset:-2px}
+.pcal-close{margin-top:12px;width:100%;padding:9px 0;border:none;border-radius:9px;
+ background:#f2f4f3;color:#56605a;font-size:14px;cursor:pointer}
+.pcal-mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9998}
+.pcal-mask.open{display:block}
 
 </style>
 </head>
@@ -350,7 +374,18 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;b
    <span class="ver" id="verBadge">🟢 全新独立构建 · 17模块照母版1:1 · 豆包版</span>
  </div>
 </div>
-<div class="period-toolbar period-actions"><span class="day">📅 账期 1122</span></div>
+<div class="period-toolbar period-actions">
+  <button class="day period-cal-btn" id="periodCalBtn" type="button">📅 账期 1122 <span class="caret">▾</span></button>
+</div>
+<div class="period-cal-pop" id="periodCalPop">
+  <div class="pcal-head">
+    <button type="button" class="pcal-nav" id="pcalPrev">‹</button>
+    <span class="pcal-title" id="pcalTitle">—</span>
+    <button type="button" class="pcal-nav" id="pcalNext">›</button>
+  </div>
+  <div class="pcal-grid" id="pcalGrid"></div>
+  <button type="button" class="pcal-close" id="pcalClose">关闭</button>
+</div>
 <div class="wrap">
  <div class="subtitle">
    <span>账期：11-21 22:30 → 11-22 22:30（22:30日切）</span>
@@ -373,6 +408,65 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;b
 <div class="card"><h3><span class="ic">📥</span>15 · 留货台账 <span class="tag">待发/留档两区</span> <span class="period">已下单未发走的留货</span></h3><div class="card-body"><div class="m4-lead"><b>留货口径：</b>留货仅指已下单/已付款当天未发走留待后续发的货；留货不等于欠货/欠单，欠货归模块02；留档区历史留货当天发走，只记数量不记价格、不重复计入当日销售与利润。</div><div class="kpis"><div class="kpi"><div class="n">待发客户</div><div class="v">5 户</div></div><div class="kpi"><div class="n">待发项数</div><div class="v">10 项</div></div><div class="kpi"><div class="n">待发件数</div><div class="v">18 件</div></div><div class="kpi"><div class="n">待发金额</div><div class="v">¥1,842</div></div></div><div class="loss-sec">① 当日待发留货（5 户 · 已下单/已付款当天未发）</div><table class="losstb"><tr><th>客户</th><th>标记</th><th>货品</th><th>数量</th><th>金额</th><th>状态</th></tr><tr><td>黄晓清</td><td>留货</td><td>资生堂唇膏新 ￥5*31 ×5（¥155）</td><td>5</td><td>¥155</td><td class="ok">confirmed</td></tr><tr><td>卢小芳</td><td>留货</td><td>黛珂散粉10新款06号 ￥1*136 ×1（¥136）<br>AG晓姿资3D冰美式眼膜1*123 ×1（¥123）<br>植村秀小方瓶粉底液584哑光新日期 ￥1*192 ×1（¥192）</td><td>3</td><td>¥451</td><td class="ok">confirmed</td></tr><tr><td>维维</td><td>留货</td><td>bio儿童DHA ￥4*93 ×4（¥372）</td><td>4</td><td>¥372</td><td class="ok">confirmed</td></tr><tr><td>唐女士</td><td>留货</td><td>Fancl芳珂维生素女性40代 ￥2*170 ×2（¥340）<br>处方一三共美白丸500m ￥1*93 ×1（¥93）<br>怡丽丝尔黑金抗衰水乳2号滋润本土带塑封 ￥1*323 ×1（¥323）<br>EVE金本土 ￥1*43 ×1（¥43）</td><td>5</td><td>¥799</td><td class="ok">confirmed</td></tr><tr><td>于女士</td><td>留货</td><td>女神隔离28 年：1*65 ×1（¥65）</td><td>1</td><td>¥65</td><td class="ok">confirmed</td></tr></table><div class="loss-sec">② 留档区 · 历史留货当天发走（3 户 · 20项 · 25件 · 只记数量不记价格）</div><table class="losstb"><tr><th>客户</th><th>标记</th><th>货品（历史留货发走）</th><th>数量</th><th>金额</th></tr><tr><td>王珍珍</td><td>昨天留货发走</td><td>海蓝之谜精粹水150ml新日期 ￥1*531<br>娇韵诗双萃精华100ml新版九代小胖丁 ￥1*797<br>资生堂百优面霜75ml新日期 ￥1*240</td><td>3</td><td>—</td></tr><tr><td>水冰月</td><td>中通 留货发</td><td>欧舒丹甜扁桃杏仁身体油美肤油100ml新版1*<br>YSL粉皮革气垫替换B10￥1*<br>巴宝莉博柏利英伦小姐水漾口红605邂逅裸棕 25年产 1*</td><td>3</td><td>—</td></tr><tr><td>郑晓娟</td><td>中通 之前留货</td><td>植村秀大琥珀卸妆油￥1*<br>欧舒丹甜扁桃杏仁身体霜乳200ml 玻璃罐装25年老款3*<br>海蓝之谜精粹水200ml新日期无标 ￥2*<br>雅诗兰黛智妍滋润面霜75￥1*<br>TF眼影盘20￥1*<br>韩国FIXX定妆喷雾(粉)120ml : 1*<br>娇韵诗双萃100新版滋润￥2*<br>雅诗兰黛DW1w1粉底液二代新版 ￥1*<br>雅诗兰黛智妍面霜滋润75ml25年 ￥1*<br>雅诗兰黛普通原生液200ml新日期 ￥1*<br>欧舒丹甜扁桃沐浴油500ml ￥1*<br>YSL圣罗兰粉皮革气垫替换B10新款23倍 ￥1*<br>资生堂芯生机洗发水灰色1L ￥1*<br>桃瑞丹唇膏（支）: 2*</td><td>19</td><td>—</td></tr></table><div class="selfnote"><b>未解决项：0</b>（留货不等于欠货，欠货归模块02）。</div></div></div>
 <div class="card"><h3><span class="ic">💴</span>16 · 余额台账 <span class="tag">动用/来源/运费赠送</span> <span class="period">我方欠客户的信用余额</span></h3><div class="card-body"><div class="m4-lead"><b>余额口径：</b>本台账方向为我方欠客户的信用余额；客户应收欠款不进，供应商差价排除；留货欠货归模块02；期初无独立凭证的账面余额只列会话名锚点标待核，不臆造、不计入当日产生；联系人名册内未解析的余额标注不在本台账展开。</div><div class="loss-sec">① 当日余额动用（2 笔 · 合计 ¥14）</div><table class="losstb"><tr><th>客户</th><th>用途</th><th>产品</th><th>方式</th><th>金额</th></tr><tr><td>何女士</td><td>抵运费</td><td>中通</td><td>余额</td><td>¥7</td></tr><tr><td>杨荃</td><td>抵运费</td><td>中通</td><td>余额</td><td>¥7</td></tr></table><div class="loss-sec">② 当日余额来源（1 笔 · 合计 ¥253）</div><table class="losstb"><tr><th>类型</th><th>对方</th><th>时间</th><th>金额</th><th>凭据</th></tr><tr><td>退款转余额</td><td>Mr.韩🌐欧日韩现货朋友圈有报价</td><td>2026-11-22 14:22:42</td><td>¥253</td><td>好的亲 那先做余额 253</td></tr></table><div class="loss-sec">③ 运费赠送 / 包邮（13 笔）</div><table class="losstb"><tr><th>赠送类型</th><th>次数</th><th>金额</th><th>锚点</th></tr><tr><td>包邮次数</td><td>—</td><td>¥18</td><td>会话名标注</td></tr><tr><td>包邮次数</td><td>—</td><td>¥20</td><td>会话名标注</td></tr><tr><td>运费赠送</td><td>—</td><td>¥181</td><td>会话名标注</td></tr><tr><td>包邮次数</td><td>8次</td><td>¥8</td><td>会话名标注</td></tr><tr><td>包邮次数</td><td>8次</td><td>¥8</td><td>会话名标注</td></tr><tr><td>运费赠送</td><td>—</td><td>¥76</td><td>会话名标注</td></tr><tr><td>运费赠送</td><td>—</td><td>¥8</td><td>会话名标注</td></tr><tr><td>运费赠送</td><td>—</td><td>¥495</td><td>会话名标注</td></tr><tr><td>运费赠送</td><td>—</td><td>¥90</td><td>会话名标注</td></tr><tr><td>运费赠送</td><td>—</td><td>¥300</td><td>会话名标注</td></tr><tr><td>运费赠送</td><td>—</td><td>¥202</td><td>会话名标注</td></tr><tr><td>运费赠送</td><td>10次</td><td>¥41</td><td>会话名标注</td></tr><tr><td>运费赠送</td><td>—</td><td>¥279</td><td>会话名标注</td></tr></table><div class="loss-sec">④ 期初常驻余额（待核 · 1 笔 · 合计 ¥18）</div><table class="losstb"><tr><th>账面余额</th><th>状态</th><th>说明</th></tr><tr><td>¥18</td><td class="warnc">待核</td><td>会话名标注的账面余额，22号前往来无独立凭证，仅作锚点待核，不计入当日余额产生</td></tr></table><div class="selfnote"><b>勾稽：</b>本模块余额动用合计与模块01收款方式＝余额 勾稽</div></div></div>
 <div class="card"><h3><span class="ic">⚖</span>17 · 待裁决 <span class="tag">大白话</span> <span class="period">待办 0 件 · 没有需要你拍板的事</span></h3><div class="card-body"><div class="selfnote" style="border-left-color:#07c160;background:#f0fbf4"><b>一句话结论：</b>今天该查的都查清楚了，<b>没有一件需要你拿主意的事（待办 0 件）</b>。</div><div class="loss-sec">我是怎么判断的（三条规矩）</div><div class="m4-lead"><b>付款类：</b>付款的事，我都去付款群和固定商家群里，把聊天文字和付款截图核对过；只要有一处能对上，就算落实。汇总和明细的几块钱零头属于正常价格波动，不单独拿来烦你。</div><div class="m4-lead"><b>发货类：</b>当天的货当天全部发走，极个别由温保顾那边负责。我不会因为没看到发货截图，就瞎猜货没发。</div><div class="m4-lead"><b>余额退款及口径类：</b>余额、退款放在系统里会自动扣，没变动就不提醒；固定成本、日摊、预估利润这些老规矩，也不重复挂出来。</div><div class="loss-sec">今天核对了多少事</div><div class="kpis"><div class="kpi"><div class="n">翻了聊天记录</div><div class="v">5,527 条</div></div><div class="kpi"><div class="n">挑出要核对</div><div class="v">52 件</div></div><div class="kpi"><div class="n">付款类</div><div class="v">16 件</div></div><div class="kpi"><div class="n">发货类</div><div class="v">23 件</div></div><div class="kpi"><div class="n">余额退款类</div><div class="v">13 件</div></div></div><div class="kpis"><div class="kpi"><div class="n">今天已落实</div><div class="v">52 件</div></div><div class="kpi"><div class="n">今天悬着的</div><div class="v"><b>0 件</b></div></div><div class="kpi"><div class="n">历史累计已落实</div><div class="v">66 件</div></div><div class="kpi"><div class="n">历史遗留</div><div class="v"><b>0 件</b></div></div></div><details class="costdet"><summary style="cursor:pointer;font-size:12px;font-weight:800;color:#06914c;padding:8px 10px;background:#f7f9f8;border-left:3px solid #06914c;border-radius:0 6px 6px 0;margin:8px 0">📋 52 件事的核对明细（点击展开）</summary><table class="losstb"><tr><th>对象</th><th>类型</th><th>归属</th><th>结论</th></tr><tr><td>彭雪</td><td>付款</td><td>模块02</td><td>应收欠款已归模块02按客户跟踪，本模块不重复挂起。</td></tr><tr><td>黄晓清</td><td>付款</td><td>模块02</td><td>应收欠款已归模块02按客户跟踪，本模块不重复挂起。</td></tr><tr><td>黄黄</td><td>付款</td><td>模块02</td><td>表内未付经聊天核对已结清，归档不再挂起。</td></tr><tr><td>韩妆</td><td>付款</td><td>模块05</td><td>供应商应付已归模块05付款核对跟踪，本模块不重复挂起。</td></tr><tr><td>撒娇</td><td>付款</td><td>模块05</td><td>供应商应付已归模块05付款核对跟踪，本模块不重复挂起。</td></tr><tr><td>永通</td><td>付款</td><td>模块05</td><td>供应商应付已归模块05付款核对跟踪，本模块不重复挂起。</td></tr><tr><td>秦晨</td><td>发货</td><td>模块09</td><td>售后事项已归模块09按类型跟踪，本模块不重复挂起。</td></tr><tr><td>叶婷</td><td>余额退款</td><td>模块09</td><td>售后事项已归模块09按类型跟踪，本模块不重复挂起。</td></tr><tr><td>王静嬛</td><td>发货</td><td>模块09</td><td>售后事项已归模块09按类型跟踪，本模块不重复挂起。</td></tr><tr><td>佳星</td><td>余额退款</td><td>模块09</td><td>售后事项已归模块09按类型跟踪，本模块不重复挂起。</td></tr><tr><td>鑫隆</td><td>余额退款</td><td>模块09</td><td>售后事项已归模块09按类型跟踪，本模块不重复挂起。</td></tr><tr><td>嘉柏丽</td><td>余额退款</td><td>模块09</td><td>售后事项已归模块09按类型跟踪，本模块不重复挂起。</td></tr><tr><td>普拉达</td><td>发货</td><td>模块09</td><td>售后事项已归模块09按类型跟踪，本模块不重复挂起。</td></tr><tr><td>黄晓清</td><td>发货</td><td>模块15</td><td>留货已归模块15留货台账跟踪；留货不等于欠货，本模块不挂起。</td></tr><tr><td>卢小芳</td><td>发货</td><td>模块15</td><td>留货已归模块15留货台账跟踪；留货不等于欠货，本模块不挂起。</td></tr><tr><td>维维</td><td>发货</td><td>模块15</td><td>留货已归模块15留货台账跟踪；留货不等于欠货，本模块不挂起。</td></tr><tr><td>唐女士</td><td>发货</td><td>模块15</td><td>留货已归模块15留货台账跟踪；留货不等于欠货，本模块不挂起。</td></tr><tr><td>于女士</td><td>发货</td><td>模块15</td><td>留货已归模块15留货台账跟踪；留货不等于欠货，本模块不挂起。</td></tr><tr><td>王珍珍</td><td>发货</td><td>模块15</td><td>留货已归模块15留货台账跟踪；留货不等于欠货，本模块不挂起。</td></tr><tr><td>水冰月</td><td>发货</td><td>模块15</td><td>留货已归模块15留货台账跟踪；留货不等于欠货，本模块不挂起。</td></tr><tr><td>郑晓娟</td><td>发货</td><td>模块15</td><td>留货已归模块15留货台账跟踪；留货不等于欠货，本模块不挂起。</td></tr><tr><td>天津韩采买群-新群</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>天津韩采买群-新群</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>天津韩采买群-新群</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>每日自采查价</td><td>余额退款</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>顾超采买群-新群</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>顾超采买群-新群</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>顾超采买群-新群</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>温宝固 阿宝</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>批发1Natalie王静嬛  稳定</td><td>付款</td><td>模块02</td><td>客户应收余款已归模块02按客户对账跟踪；付款群/商家群两处已核，不进本模块待办。</td></tr><tr><td>批发1Natalie王静嬛  稳定</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>每日账单群</td><td>余额退款</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>每日账单群</td><td>余额退款</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>每日账单群</td><td>余额退款</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>每日账单群</td><td>余额退款</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>文件传输助手</td><td>付款</td><td>模块02</td><td>客户应收余款已归模块02按客户对账跟踪；付款群/商家群两处已核，不进本模块待办。</td></tr><tr><td>文件传输助手</td><td>付款</td><td>模块02</td><td>客户应收余款已归模块02按客户对账跟踪；付款群/商家群两处已核，不进本模块待办。</td></tr><tr><td>文件传输助手</td><td>付款</td><td>模块02</td><td>客户应收余款已归模块02按客户对账跟踪；付款群/商家群两处已核，不进本模块待办。</td></tr><tr><td>文件传输助手</td><td>付款</td><td>模块02</td><td>客户应收余款已归模块02按客户对账跟踪；付款群/商家群两处已核，不进本模块待办。</td></tr><tr><td>琳琳下单群</td><td>余额退款</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>4鑫浦安安下单群只发韩免</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>4鑫浦安安下单群只发韩免</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>4鑫浦安安下单群只发韩免</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>西瓜鑫浦沟通群</td><td>付款</td><td>模块02</td><td>客户应收余款已归模块02按客户对账跟踪；付款群/商家群两处已核，不进本模块待办。</td></tr><tr><td>批发1文小文日韩购，</td><td>发货</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>吴丹</td><td>付款</td><td>模块02</td><td>客户应收余款已归模块02按客户对账跟踪；付款群/商家群两处已核，不进本模块待办。</td></tr><tr><td>吴丹</td><td>付款</td><td>模块02</td><td>客户应收余款已归模块02按客户对账跟踪；付款群/商家群两处已核，不进本模块待办。</td></tr><tr><td>稳定11 王丹华 韩免必须</td><td>余额退款</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>稳定11 王丹华 韩免必须</td><td>余额退款</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr><tr><td>放货14  苦涩</td><td>付款</td><td>模块02</td><td>客户应收余款已归模块02按客户对账跟踪；付款群/商家群两处已核，不进本模块待办。</td></tr><tr><td>稳定5廖兵</td><td>付款</td><td>模块02</td><td>客户应收余款已归模块02按客户对账跟踪；付款群/商家群两处已核，不进本模块待办。</td></tr><tr><td>稳定20 -丁薇 运费41送十次运费</td><td>余额退款</td><td>聊天直扫</td><td>发货/余额口径项按规则自动归档，不进本模块待办。</td></tr></table></details></div></div>
+<script>
+(function(){
+  var btn=document.getElementById('periodCalBtn');
+  var pop=document.getElementById('periodCalPop');
+  var grid=document.getElementById('pcalGrid');
+  var title=document.getElementById('pcalTitle');
+  if(!btn||!pop) return;
+  var mask=document.createElement('div');
+  mask.className='pcal-mask';
+  document.body.appendChild(mask);
+  var PERIODS=[];
+  var viewYear=2026, viewMonth=11;
+  function open(){pop.classList.add('open');mask.classList.add('open');}
+  function close(){pop.classList.remove('open');mask.classList.remove('open');}
+  function pad(n){return (n<10?'0':'')+n;}
+  function render(){
+    title.textContent=viewYear+' 年 '+viewMonth+' 月';
+    grid.innerHTML='';
+    ['日','一','二','三','四','五','六'].forEach(function(d){
+      var w=document.createElement('div');w.className='pcal-dow';w.textContent=d;grid.appendChild(w);
+    });
+    var first=new Date(viewYear,viewMonth-1,1);
+    var lead=first.getDay();
+    for(var i=0;i<lead;i++){var b=document.createElement('button');b.className='pcal-cell blank';grid.appendChild(b);}
+    var days=new Date(viewYear,viewMonth,0).getDate();
+    var today=new Date();
+    for(var d=1;d<=days;d++){
+      var key=pad(viewMonth)+pad(d);
+      var found=null;
+      for(var k=0;k<PERIODS.length;k++){ if(PERIODS[k].period===key){found=PERIODS[k];break;} }
+      var c=document.createElement('button');
+      c.className='pcal-cell'+(found?' pub':'');
+      c.textContent=d;
+      if(viewYear===today.getFullYear()&&viewMonth===today.getMonth()+1&&d===today.getDate()) c.classList.add('today');
+      if(found){ (function(p){ c.addEventListener('click',function(){ location.href='../'+p.period+'/'; }); })(found); }
+      grid.appendChild(c);
+    }
+  }
+  document.getElementById('pcalPrev').addEventListener('click',function(){
+    viewMonth--; if(viewMonth<1){viewMonth=12;viewYear--;} render();
+  });
+  document.getElementById('pcalNext').addEventListener('click',function(){
+    viewMonth++; if(viewMonth>12){viewMonth=1;viewYear++;} render();
+  });
+  document.getElementById('pcalClose').addEventListener('click',close);
+  mask.addEventListener('click',close);
+  btn.addEventListener('click',function(){ if(pop.classList.contains('open')) close(); else open(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  fetch('../data/periods.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+    PERIODS=(j.periods||[]);
+    if(PERIODS.length){
+      var last=PERIODS[PERIODS.length-1];
+      var dt=new Date(last.date+'T00:00:00');
+      if(!isNaN(dt)){viewYear=dt.getFullYear();viewMonth=dt.getMonth()+1;}
+    }
+    render();
+  }).catch(function(){ render(); });
+})();
+</script>
 </div>
 </body>
 </html>
